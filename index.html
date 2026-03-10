@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Global Session Library</title>
+
+<style>
+:root{
+  --bg:#000;
+  --bg2:#050505;
+  --card:rgba(17,17,17,.88);
+  --border:rgba(255,255,255,.10);
+  --text:#fff;
+  --muted:rgba(255,255,255,.62);
+  --accent:#7B2EFF;
+  --accent2:#B266FF;
+  --clubGlow:rgba(123,46,255,.18);
+  --radius:18px;
+  --shadow:0 20px 70px rgba(0,0,0,.58);
+}
+*{box-sizing:border-box}
+html,body{height:auto;min-height:100%}
+body{
+  margin:0;
+  background:transparent;
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  overflow-x:hidden;
+  overflow-y:visible;
+}
+.stage{
+  min-height:100vh;
+  padding:22px;
+  background:
+    radial-gradient(1000px 600px at 20% -10%, rgba(255,255,255,.05), transparent 60%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  position:relative;
+  overflow:hidden;
+}
+.stage::before{
+  content:"";
+  position:absolute;
+  inset:-40% -20%;
+  transform:rotate(-14deg);
+  background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.05), rgba(255,255,255,0));
+  opacity:.18;
+  pointer-events:none;
+}
+.wrap{
+  max-width:1500px;
+  margin:0 auto;
+  position:relative;
+  z-index:2;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.teamName{
+  font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+  font-size:46px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  line-height:1;
+}
+.sub{
+  margin-top:8px;
+  color:var(--muted);
+  font-size:14px;
+}
+.themeLine{
+  margin-top:14px;
+  height:4px;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),transparent);
+  box-shadow:0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  position:relative;
+  overflow:hidden;
+}
+.themeLine::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(120deg, rgba(255,255,255,0), rgba(255,255,255,.35), rgba(255,255,255,0));
+  transform:translateX(-70%);
+  animation:sweep 2.8s linear infinite;
+  opacity:.9;
+}
+@keyframes sweep{
+  0%{transform:translateX(-70%)}
+  100%{transform:translateX(70%)}
+}
+.quickActions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.actionBtn{
+  appearance:none;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  padding:12px 14px;
+  border-radius:14px;
+  font-weight:800;
+  letter-spacing:.4px;
+  cursor:pointer;
+  transition:.18s ease;
+  box-shadow:0 10px 24px rgba(0,0,0,.22);
+  position:relative;
+  overflow:hidden;
+}
+.actionBtn:hover{
+  transform:translateY(-2px);
+  border-color:rgba(255,255,255,.22);
+  background:rgba(255,255,255,.07);
+}
+.actionBtn.primary{
+  border-color:color-mix(in srgb, var(--accent) 55%, transparent);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, transparent), color-mix(in srgb, var(--accent2) 18%, transparent));
+}
+.card{
+  margin-top:18px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:18px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:-50% -20%;
+  transform:rotate(-12deg);
+  background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.05), rgba(255,255,255,0));
+  opacity:.22;
+  pointer-events:none;
+}
+.hRow{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:flex-start;
+  position:relative;
+  z-index:2;
+  flex-wrap:wrap;
+}
+.hTitle{
+  font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+  font-size:24px;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  margin:0;
+}
+.pillWrap{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.pill{
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:.8px;
+  text-transform:uppercase;
+  padding:7px 10px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.86);
+}
+.pill.accent{
+  border-color:color-mix(in srgb, var(--accent) 60%, transparent);
+  background:color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.meta{
+  margin-top:10px;
+  color:rgba(255,255,255,.72);
+  font-size:13px;
+  line-height:1.45;
+  position:relative;
+  z-index:2;
+}
+.smallLine{
+  height:3px;
+  border-radius:999px;
+  margin-top:14px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  opacity:.85;
+  position:relative;
+  z-index:2;
+}
+.controls{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:12px;
+  position:relative;
+  z-index:2;
+}
+@media (max-width:1100px){
+  .controls{grid-template-columns:1fr 1fr}
+}
+@media (max-width:700px){
+  .controls{grid-template-columns:1fr}
+}
+.field{position:relative}
+.label{
+  display:block;
+  margin-bottom:8px;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  font-weight:900;
+  color:rgba(255,255,255,.88);
+}
+.labelLine{
+  display:block;
+  margin-top:6px;
+  height:3px;
+  width:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),transparent);
+  transform:scaleX(.35);
+  transform-origin:left;
+  transition:.2s ease;
+  opacity:.85;
+}
+.field:focus-within .labelLine,
+.field:hover .labelLine{transform:scaleX(1)}
+.input,.select{
+  width:100%;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  border-radius:14px;
+  padding:13px 14px;
+  font:inherit;
+  outline:none;
+  transition:.18s ease;
+}
+.input::placeholder{color:rgba(255,255,255,.35)}
+.input:focus,.select:focus{
+  border-color:color-mix(in srgb, var(--accent) 60%, transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+  background:rgba(255,255,255,.06);
+}
+.sessionsGrid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:16px;
+  position:relative;
+  z-index:2;
+}
+@media (max-width:1200px){
+  .sessionsGrid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+@media (max-width:760px){
+  .sessionsGrid{grid-template-columns:1fr}
+}
+.sessionCard{
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:18px;
+  padding:16px;
+  position:relative;
+  overflow:hidden;
+  transition:.18s ease;
+}
+.sessionCard:hover{
+  transform:translateY(-2px);
+  border-color:rgba(255,255,255,.16);
+  background:rgba(255,255,255,.05);
+}
+.sessionCard::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(700px 140px at 10% 0%, var(--clubGlow), transparent 60%);
+  opacity:.55;
+}
+.sessionHead{
+  position:relative;
+  z-index:2;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:flex-start;
+}
+.sessionTitle{
+  margin:0;
+  font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+  font-size:28px;
+  text-transform:uppercase;
+  line-height:1;
+  letter-spacing:.5px;
+}
+.sessionTitle::after{
+  content:"";
+  display:block;
+  margin-top:8px;
+  height:4px;
+  width:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),transparent);
+  transform:scaleX(.55);
+  transform-origin:left;
+  transition:.22s ease;
+}
+.sessionCard:hover .sessionTitle::after{transform:scaleX(1)}
+.iconBadge{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 18%, transparent), rgba(255,255,255,.04));
+  color:#fff;
+  font-size:18px;
+  font-weight:900;
+  flex:0 0 auto;
+}
+.sessionSub{
+  position:relative;
+  z-index:2;
+  margin-top:10px;
+  color:rgba(255,255,255,.72);
+  font-size:13px;
+  line-height:1.45;
+}
+.metaPills{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:14px;
+}
+.cardActions{
+  position:relative;
+  z-index:2;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+.cardBtn{
+  appearance:none;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  padding:10px 12px;
+  border-radius:12px;
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:.18s ease;
+}
+.cardBtn:hover{
+  transform:translateY(-1px);
+  border-color:rgba(255,255,255,.20);
+  background:rgba(255,255,255,.07);
+}
+.cardBtn.primary{
+  border-color:color-mix(in srgb, var(--accent) 60%, transparent);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, transparent), color-mix(in srgb, var(--accent2) 16%, transparent));
+}
+.emptyState{
+  margin-top:18px;
+  background:rgba(255,255,255,.03);
+  border:1px dashed rgba(255,255,255,.14);
+  border-radius:18px;
+  padding:30px 20px;
+  text-align:center;
+  color:rgba(255,255,255,.68);
+  position:relative;
+  z-index:2;
+}
+.footerNote{
+  margin-top:16px;
+  color:rgba(255,255,255,.45);
+  font-size:12px;
+  position:relative;
+  z-index:2;
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="wrap">
+
+    <div class="topbar">
+      <div>
+        <div class="teamName" id="teamName">Global Session Library</div>
+        <div class="sub" id="sub">Coach Dashboard</div>
+      </div>
+      <div class="quickActions">
+        <button class="actionBtn" id="mySessionsBtn" type="button">My Sessions</button>
+        <button class="actionBtn primary" id="newSessionBtn" type="button">Create New Session</button>
+      </div>
+    </div>
+
+    <div class="themeLine"></div>
+
+    <div class="card">
+      <div class="hRow">
+        <h3 class="hTitle">Club-Wide Sessions</h3>
+        <div class="pillWrap">
+          <div class="pill accent" id="sessionCountPill">0 Sessions</div>
+          <div class="pill">Global</div>
+          <div class="pill">ALL IN ONE</div>
+        </div>
+      </div>
+
+      <div class="meta">
+        Browse shared session plans uploaded into the global session library.
+      </div>
+
+      <div class="smallLine"></div>
+
+      <div class="controls">
+        <div class="field">
+          <label class="label" for="searchInput">Search Sessions<span class="labelLine"></span></label>
+          <input class="input" id="searchInput" placeholder="Search by title, theme, age group, or coach"/>
+        </div>
+
+        <div class="field">
+          <label class="label" for="ageFilter">Age Group<span class="labelLine"></span></label>
+          <select class="select" id="ageFilter">
+            <option value="">All Age Groups</option>
+            <option>U7</option>
+            <option>U8</option>
+            <option>U9</option>
+            <option>U10</option>
+            <option>U11</option>
+            <option>U12</option>
+            <option>U13</option>
+            <option>U14</option>
+            <option>U15+</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label" for="coachFilter">Coach<span class="labelLine"></span></label>
+          <select class="select" id="coachFilter">
+            <option value="">All Coaches</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label" for="sortFilter">Sort By<span class="labelLine"></span></label>
+          <select class="select" id="sortFilter">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="title">Title A-Z</option>
+            <option value="age">Age Group</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sessionsGrid" id="sessionsGrid"></div>
+
+      <div class="emptyState" id="emptyState" style="display:none;">
+        No global library sessions found.
+      </div>
+
+      <div class="footerNote">
+        Sessions shown here should come only from items marked as global in Wix.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLUB_THEMES = {
+  default:    { accent:"#7B2EFF", accent2:"#B266FF", bgGlow:"rgba(123,46,255,.18)" },
+  cherrybrook:{ accent:"#C8102E", accent2:"#FF4B5C", bgGlow:"rgba(200,16,46,.20)" },
+  rumson:     { accent:"#FFFFFF", accent2:"#BDBDBD", bgGlow:"rgba(255,255,255,.10)" },
+  monmouth:   { accent:"#00E5FF", accent2:"#00A3FF", bgGlow:"rgba(0,229,255,.18)" }
+};
+
+const state = {
+  coachName: "Coach Dashboard",
+  clubSlug: "default",
+  sessions: [],
+  filteredSessions: []
+};
+
+function clean(v){ return String(v || "").trim(); }
+
+function applyTheme({ clubSlug, colorPrimary, colorOnDark, colorNeutral, colorMuted, accent, accent2, glow }) {
+
+  const slug = String(clubSlug || "default").trim().toLowerCase();
+  const fallback = CLUB_THEMES[slug] || CLUB_THEMES.default;
+
+  const primary  = clean(colorPrimary || accent) || fallback.accent;
+  const secondary = clean(colorOnDark || accent2) || fallback.accent2;
+  const glowColor = clean(colorNeutral || glow) || fallback.bgGlow;
+
+  document.documentElement.style.setProperty("--accent", primary);
+  document.documentElement.style.setProperty("--accent2", secondary);
+  document.documentElement.style.setProperty("--clubGlow", glowColor);
+
+  // optional text tones
+  if(colorOnDark){
+    document.documentElement.style.setProperty("--text", "#fff");
+  }
+
+  if(colorMuted){
+    document.documentElement.style.setProperty("--muted", colorMuted);
+  }
+
+  console.log("🎨 Global Library Theme Applied:", {
+    clubSlug,
+    primary,
+    secondary,
+    glowColor
+  });
+}
+
+function setHeader({ coachName }) {
+  document.getElementById("teamName").textContent = "Global Session Library";
+  document.getElementById("sub").textContent = coachName || "Coach Dashboard";
+}
+
+function formatDate(value){
+  if (!value) return "No date";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "No date";
+  return d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"numeric" });
+}
+
+function escapeHtml(str){
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function sessionCardHTML(session){
+  return `
+    <div class="sessionCard" data-session-id="${session.sessionId}">
+      <div class="sessionHead">
+        <div>
+          <h2 class="sessionTitle">${escapeHtml(session.sessionTitle || "Untitled Session")}</h2>
+        </div>
+        <div class="iconBadge">◎</div>
+      </div>
+
+      <div class="sessionSub">
+        ${escapeHtml(session.sessionTheme || "No theme")} · ${escapeHtml(session.totalDuration || "No duration")} · ${escapeHtml(session.coachName || "No coach")}
+      </div>
+
+      <div class="metaPills">
+        <div class="pill accent">${escapeHtml(session.ageGroup || "No age")}</div>
+        <div class="pill">${escapeHtml(formatDate(session.createdAt))}</div>
+        <div class="pill">${session.activityCount || 0} Activities</div>
+        <div class="pill">Global</div>
+      </div>
+
+      <div class="cardActions">
+        <button class="cardBtn primary" data-action="open" data-session-id="${session.sessionId}" type="button">Open</button>
+        <button class="cardBtn" data-action="duplicate" data-session-id="${session.sessionId}" type="button">Duplicate</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderSessions(){
+  const grid = document.getElementById("sessionsGrid");
+  const empty = document.getElementById("emptyState");
+  const items = state.filteredSessions;
+
+  grid.innerHTML = items.map(sessionCardHTML).join("");
+  empty.style.display = items.length ? "none" : "block";
+  document.getElementById("sessionCountPill").textContent = `${items.length} Session${items.length === 1 ? "" : "s"}`;
+}
+
+function rebuildCoachFilter(){
+  const select = document.getElementById("coachFilter");
+  const current = select.value;
+  const coaches = [...new Set(state.sessions.map(s => clean(s.coachName)).filter(Boolean))].sort();
+
+  select.innerHTML = `<option value="">All Coaches</option>` + coaches.map(name => `<option>${escapeHtml(name)}</option>`).join("");
+  if (coaches.includes(current)) select.value = current;
+}
+
+function applyFilters(){
+  const q = clean(document.getElementById("searchInput").value).toLowerCase();
+  const age = clean(document.getElementById("ageFilter").value);
+  const coach = clean(document.getElementById("coachFilter").value);
+  const sort = clean(document.getElementById("sortFilter").value);
+
+  let items = [...state.sessions];
+
+  if (q) {
+    items = items.filter(s => {
+      const hay = [
+        s.sessionTitle,
+        s.sessionTheme,
+        s.ageGroup,
+        s.coachName,
+        s.totalDuration
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  if (age) items = items.filter(s => clean(s.ageGroup) === age);
+  if (coach) items = items.filter(s => clean(s.coachName) === coach);
+
+  if (sort === "newest") {
+    items.sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  } else if (sort === "oldest") {
+    items.sort((a,b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
+  } else if (sort === "title") {
+    items.sort((a,b) => clean(a.sessionTitle).localeCompare(clean(b.sessionTitle)));
+  } else if (sort === "age") {
+    items.sort((a,b) => clean(a.ageGroup).localeCompare(clean(b.ageGroup)));
+  }
+
+  state.filteredSessions = items;
+  renderSessions();
+}
+
+function bindControls(){
+  document.getElementById("searchInput").addEventListener("input", applyFilters);
+  document.getElementById("ageFilter").addEventListener("change", applyFilters);
+  document.getElementById("coachFilter").addEventListener("change", applyFilters);
+  document.getElementById("sortFilter").addEventListener("change", applyFilters);
+
+  document.getElementById("mySessionsBtn").addEventListener("click", () => {
+    window.parent.postMessage({ type:"GO_TO_MY_SESSIONS" }, "*");
+  });
+
+  document.getElementById("newSessionBtn").addEventListener("click", () => {
+    window.parent.postMessage({ type:"GO_TO_SESSION_BUILDER" }, "*");
+  });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+
+    const action = btn.dataset.action;
+    const sessionId = btn.dataset.sessionId;
+    if (!sessionId) return;
+
+    if (action === "open") {
+      window.parent.postMessage({ type:"OPEN_SESSION", sessionId }, "*");
+    } else if (action === "duplicate") {
+      window.parent.postMessage({ type:"DUPLICATE_SESSION", sessionId }, "*");
+    }
+  });
+}
+
+function normalizeSessions(rawItems){
+  const grouped = new Map();
+
+  (Array.isArray(rawItems) ? rawItems : []).forEach(item => {
+    if (!item.isGlobalLibrary) return;
+
+    const key = clean(item.sessionId);
+    if (!key) return;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        sessionId: key,
+        sessionTitle: item.sessionTitle || "",
+        sessionTheme: item.sessionTheme || "",
+        ageGroup: item.ageGroup || "",
+        totalDuration: item.totalDuration || "",
+        coachName: item.coachName || "",
+        clubSlug: item.clubSlug || state.clubSlug,
+        isGlobalLibrary: !!item.isGlobalLibrary,
+        createdAt: item.createdAt || "",
+        activityCount: 0
+      });
+    }
+
+    const entry = grouped.get(key);
+    entry.activityCount += 1;
+
+    if (!entry.createdAt && item.createdAt) entry.createdAt = item.createdAt;
+    if (!entry.sessionTitle && item.sessionTitle) entry.sessionTitle = item.sessionTitle;
+    if (!entry.sessionTheme && item.sessionTheme) entry.sessionTheme = item.sessionTheme;
+    if (!entry.ageGroup && item.ageGroup) entry.ageGroup = item.ageGroup;
+    if (!entry.totalDuration && item.totalDuration) entry.totalDuration = item.totalDuration;
+    if (!entry.coachName && item.coachName) entry.coachName = item.coachName;
+  });
+
+  return Array.from(grouped.values());
+}
+
+function loadSessions(items){
+  state.sessions = normalizeSessions(items || []);
+  state.filteredSessions = [...state.sessions];
+  rebuildCoachFilter();
+  applyFilters();
+}
+
+function initBridge(){
+  window.addEventListener("message", (ev) => {
+    const data = ev.data;
+    if (!data) return;
+
+    if (data.type === "GLOBAL_LIBRARY_INIT") {
+      state.clubSlug = data.clubSlug || "default";
+      state.coachName = data.coachName || "Coach Dashboard";
+      setHeader({ coachName: state.coachName });
+
+      applyTheme({
+        clubSlug: state.clubSlug,
+        colorPrimary: data.theme?.colorPrimary || "",
+        colorOnDark: data.theme?.colorOnDark || "",
+        colorNeutral: data.theme?.colorNeutral || ""
+      });
+
+      loadSessions(data.sessions || []);
+      return;
+    }
+
+    if (data.type === "LOAD_GLOBAL_LIBRARY") {
+      loadSessions(data.sessions || []);
+      return;
+    }
+  });
+}
+
+(function boot(){
+  bindControls();
+  initBridge();
+
+  const raw = (location.hash || "").replace(/^#/, "");
+  const params = new URLSearchParams(raw);
+
+  state.clubSlug = params.get("clubSlug") || "default";
+  state.coachName = params.get("coachName") || "Coach Dashboard";
+  setHeader({ coachName: state.coachName });
+
+  applyTheme({
+    clubSlug: state.clubSlug,
+    accent: params.get("accent") || "",
+    accent2: params.get("accent2") || "",
+    glow: params.get("glow") || ""
+  });
+
+  state.sessions = [
+    {
+      sessionId: "global_demo_1",
+      sessionTitle: "Breaking Lines",
+      sessionTheme: "Progressing through midfield",
+      ageGroup: "U12",
+      totalDuration: "75 mins",
+      coachName: "Coach Jamie",
+      clubSlug: state.clubSlug,
+      isGlobalLibrary: true,
+      createdAt: new Date().toISOString(),
+      activityCount: 5
+    },
+    {
+      sessionId: "global_demo_2",
+      sessionTitle: "Final Third Finishing",
+      sessionTheme: "Creating and finishing chances",
+      ageGroup: "U13",
+      totalDuration: "90 mins",
+      coachName: "Coach Ben",
+      clubSlug: state.clubSlug,
+      isGlobalLibrary: true,
+      createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+      activityCount: 5
+    }
+  ];
+
+  state.filteredSessions = [...state.sessions];
+  rebuildCoachFilter();
+  renderSessions();
+
+  window.parent.postMessage({ type:"IFRAME_READY", page:"global-session-library" }, "*");
+})();
+</script>
+</body>
+</html>
